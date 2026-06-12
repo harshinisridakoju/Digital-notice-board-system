@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Notice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<div class="navbar">
+<div class="logo">
+    <img src="logo1.jpeg" alt="logo">
+    <h2>Digital Notice Board</h2>
+</div>
+</div>
+</header>
+
+<section class="add-notice-container">
+
+<h2>Edit Notice</h2>
+
+<form id="editForm">
+
+<label>Title</label>
+<input type="text" id="title" required>
+
+<label>Description</label>
+<textarea id="description" required></textarea>
+
+<label>Category</label>
+<input type="text" id="category" required>
+
+<label>Expiry Date</label>
+<input type="date" id="expiry" required>
+
+<button type="submit">Update Notice</button>
+
+</form>
+
+</section>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+
+async function loadNotice(){
+
+const res = await fetch(`http://127.0.0.1:5000/notice/${id}`);
+const data = await res.json();
+
+document.getElementById("title").value = data.title;
+document.getElementById("description").value = data.description;
+document.getElementById("category").value = data.category;
+
+document.getElementById("expiry").value = data.expiry_date.split("T")[0];
+
+}
+
+loadNotice();
+
+document.getElementById("editForm").addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+const title = document.getElementById("title").value;
+const description = document.getElementById("description").value;
+const category = document.getElementById("category").value;
+const expiry = document.getElementById("expiry").value;
+
+const res = await fetch(`http://127.0.0.1:5000/update-notice/${id}`, {
+method: "PUT",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+title,
+description,
+category,
+expiry_date: expiry
+})
+});
+
+const data = await res.json();
+
+if(data.success){
+alert("Notice updated successfully");
+window.location.href = "notices.html";
+} else {
+alert("Update failed");
+}
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Digital Notice Board</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<div class="navbar">
+    <div class="logo">
+    <img src="logo1.jpeg" alt="logo">
+    <h2 class="logo-title">Digital Notice Board</h2>
+</div>
+
+
+
+<nav>
+<a href="index.html">Home</a>
+<a href="notices.html">Notices</a>
+<!-- <a href="annoc.html">Announcements</a> -->
+<a href="login.html">Login</a>
+</nav>
+
+</div>
+</header>
+
+
+<section class="login-container">
+
+<h2>Login</h2>
+
+<form id="loginForm">
+
+<label>Select User Type</label>
+
+<div class="user-type">
+
+<label>
+<input type="radio" name="userType" value="student" checked>
+Student
+</label>
+
+<label>
+<input type="radio" name="userType" value="faculty">
+Faculty
+</label>
+
+</div>
+
+<label>Email</label>
+<input type="email" id="email" placeholder="Enter your email" required>
+
+<label>Password</label>
+<input type="password" id="password"  placeholder="Enter your password" required>
+
+<button type="submit">Login</button>
+
+<p class="register-text">
+Don't have an account? <a href="register.html">Register</a>
+</p>
+
+</form>
+
+</section>
+
+
+<footer>
+
+<p>© 2026 Digital Notice Board System</p>
+
+<div class="social">
+<a href="#">Instagram</a>
+<a href="#">Facebook</a>
+</div>
+
+</footer>
+
+
+<script>
+
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+const selected = document.querySelector('input[name="userType"]:checked');
+
+if(!selected){
+    alert("Please select user type");
+    return;
+}
+
+const userType = selected.value;
+
+console.log("Sending role:", userType); // debug
+
+
+try {
+
+const res = await fetch("http://127.0.0.1:5000/login",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify({ email, password, role: userType })
+});
+
+const data = await res.json();
+
+console.log("Response:", data); // debug
+
+if(data.success){
+
+localStorage.setItem("loggedIn", "true");
+localStorage.setItem("role", data.user.role);
+localStorage.setItem("email", data.user.email);
+
+alert("Login Successful");
+
+window.location.href="index.html";
+
+} else {
+    alert(data.message);
+}
+
+} catch (err) {
+    console.error(err);
+    alert("Server error");
+}
+
+});
+
+</script>
+
+
+
+</body>
+</html>

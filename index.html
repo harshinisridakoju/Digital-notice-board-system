@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Cast - Get Campus Updates Digitally</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="logo">
+      <img src="logo1.jpeg" alt="logo">
+      <h2>Campus Cast - Get Campus Updates Digitally</h2>
+    </div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="notices.html">Notices</a>
+      <a href="#" id="authLink">Login</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Welcome to Digital Notice Board System</h1>
+  <p>Stay updated with the latest college notices, announcements and events.</p>
+  <button id="noticeBtn">View Notices</button>
+</section>
+
+<!-- ✅ Info Section -->
+<section class="info">
+  <h2>About Campus Cast</h2>
+  <p>
+    Campus Cast is your digital hub for all college updates. From exam schedules 
+    to cultural events, everything is available in one place.
+  </p>
+  <p>
+    Our goal is to make communication faster, eco-friendly, and accessible to every student and faculty member.
+  </p>
+</section>
+
+<footer>
+  <h3>About Us</h3>
+  <p>Digital Notice Board System helps students stay updated with college notices, announcements, and events in real-time.</p>
+
+  <h3>Contact</h3>
+  <p>ABC College</p>
+  <p>Email: info@abccollege.edu</p>
+
+  <div class="social">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+  </div>
+
+  <p>© 2026 Digital Notice Board System</p>
+</footer>
+
+<script>
+window.onload = function(){
+
+  const btn = document.getElementById("noticeBtn");
+  const authLink = document.getElementById("authLink");
+
+  const isLoggedIn = localStorage.getItem("loggedIn");
+
+  if(isLoggedIn === "true"){
+      btn.innerText = "View Notices";
+      btn.onclick = () => { window.location.href = "notices.html"; };
+
+      authLink.innerText = "Logout";
+      authLink.onclick = () => {
+          localStorage.removeItem("loggedIn");
+          localStorage.removeItem("role");
+          alert("Logged out successfully");
+          window.location.href = "index.html";
+      };
+
+  }else{
+      btn.innerText = "Login to View Notices";
+      btn.onclick = () => { alert("Please login to view notices"); };
+
+      authLink.innerText = "Login";
+      authLink.onclick = () => { window.location.href = "login.html"; };
+  }
+};
+</script>
+
+</body>
+</html>

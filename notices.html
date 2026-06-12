@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Notice Board</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<div class="navbar">
+<div class="logo">
+    <img src="logo1.jpeg" alt="logo">
+    <h2>Digital Notice Board</h2>
+</div>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="notices.html">Notices</a>
+
+<!-- <a href="annoc.html">Announcements</a> -->
+<a href="#" id="authLink">Login</a>
+</nav>
+
+</div>
+</header>
+
+
+<section class="notice-page">
+
+<h2 class="notice-title">College Notices</h2>
+
+<div class="top-bar">
+
+<div class="filter">
+<label>Filter by Category:</label>
+
+<select id="categoryFilter">
+<option value="All">All</option>
+<option value="Exam">Exam</option>
+<option value="Event">Event</option>
+<option value="Holiday">Holiday</option>
+</select>
+</div>
+
+<button id="addBtn" onclick="window.location.href='add-notice.html'">
++ Add Notice
+</button>
+
+</div>
+
+
+<div class="notice-container" id="noticeContainer"></div>
+
+
+</section>
+
+
+<footer>
+
+<p>© 2026 Digital Notice Board System</p>
+
+<div class="social">
+<a href="#">Instagram</a>
+<a href="#">Facebook</a>
+</div>
+
+</footer>
+
+<script>
+
+window.onload = function(){
+    document.getElementById("categoryFilter").addEventListener("change", loadNotices);
+
+const authLink = document.getElementById("authLink");
+const isLoggedIn = localStorage.getItem("loggedIn");
+
+if(isLoggedIn !== "true"){
+    alert("Please login to access this page");
+    window.location.href = "login.html";
+    return;
+}
+
+authLink.innerText = "Logout";
+
+authLink.onclick = () => {
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("role");
+
+    alert("Logged out successfully");
+
+    window.location.href = "index.html";
+};
+
+
+const role = localStorage.getItem("role");
+
+if(role !== "faculty"){
+    document.getElementById("addBtn").style.display = "none";
+}
+
+loadNotices();
+
+};
+
+
+async function loadNotices(){
+
+try {
+
+const res = await fetch("http://127.0.0.1:5000/notices");
+const notices = await res.json();
+
+const selectedCategory = document.getElementById("categoryFilter").value;
+
+const container = document.getElementById("noticeContainer");
+
+container.innerHTML = "";
+
+const role = localStorage.getItem("role");
+
+const filtered = notices.filter(n => {
+    if(selectedCategory === "All") return true;
+    return n.category.toLowerCase() === selectedCategory.toLowerCase();
+});
+
+container.innerHTML = "";
+
+if(filtered.length === 0){
+
+    container.innerHTML = `
+    <div class="no-data">
+        🚫 No notices available for "${selectedCategory}"
+    </div>
+    `;
+
+    return;
+}
+
+filtered.forEach(n => {
+
+container.innerHTML += `
+<div class="notice-card">
+
+<div class="card-header">
+    <h3>${n.title}</h3>
+
+    ${role === "faculty" ? `
+    <div class="card-actions">
+        <button onclick="editNotice(${n.notice_id})">✏️</button>
+        <button onclick="deleteNotice(${n.notice_id})">🗑️</button>
+    </div>
+    ` : ""}
+</div>
+
+<p>${n.description}</p>
+<p>Category: ${n.category}</p>
+<p>Expiry: ${new Date(n.expiry_date).toLocaleDateString()}</p>
+
+</div>
+`;
+
+const filtered = notices.filter(n => {
+
+    const categoryDB = n.category.trim().toLowerCase();
+    const selected = selectedCategory.trim().toLowerCase();
+
+    if(selected === "all") return true;
+
+    return categoryDB === selected;
+
+});
+
+});
+
+} catch (error) {
+    alert("Error loading notices");
+}
+
+}
+
+async function deleteNotice(id){
+
+console.log("Deleting ID:", id);
+
+if(!confirm("Are you sure?")) return;
+
+const res = await fetch(`http://127.0.0.1:5000/delete-notice/${id}`, {
+    method: "DELETE"
+});
+
+const data = await res.json();
+console.log(data);
+
+loadNotices();
+
+}
+function editNotice(id){
+    window.location.href = `edit-notice.html?id=${id}`;
+}
+
+</script>
+
+</body>
+</html>

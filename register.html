@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Notice Board System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+      <header>
+         <div class="navbar">
+             <div class="logo">
+    <img src="logo1.jpeg" alt="logo">
+    <h2>Digital Notice Board</h2>
+</div>
+             <nav>
+                 <a href="index.html">Home</a>
+                 <a href="notices.html">Notices</a>
+                 <a href="event.html">Events</a>
+                 <!-- <a href="annoc.html">Announcements</a> -->
+                 <a href="login.html">Login</a>
+             </nav>
+         </div>
+     </header>
+    <section class="register-container">
+         <h2>Register</h2>
+       <form>
+          <label>Full Name</label>
+          <input type="text" id="name" placeholder="Enter your name">
+
+          <label>Email</label>
+          <input type="email" id="email" placeholder="Enter your email">
+
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Create password">
+
+         <label>Confirm Password</label>
+         <input type="password" id="confirmPassword" placeholder="Confirm password">
+
+         <button type="submit">Register</button>
+
+         <p class="login-text">
+             Already have an account? <a href="login.html">Login</a>
+         </p>
+     </form>
+ </section>
+ <script>
+
+document.getElementById("registerForm").addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+const name = document.getElementById("name").value;
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+
+const res = await fetch("http://localhost:5000/register",{
+
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify({
+full_name:name,
+email:email,
+password:password,
+role:"student"
+})
+
+});
+
+const data = await res.json();
+
+alert(data.message);
+
+window.location.href="login.html";
+
+});
+
+</script>
+</body>
+</html>

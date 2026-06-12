@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Notice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<div class="navbar">
+<div class="logo">
+    <img src="logo1.jpeg" alt="logo">
+    <h2>Digital Notice Board</h2>
+</div>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="notices.html">Notices</a>
+
+<!-- <a href="annoc.html">Announcements</a> -->
+<a href="login.html">Login</a>
+</nav>
+
+</div>
+</header>
+
+
+<section class="add-notice-container">
+
+<h2>Add Notice</h2>
+
+<form id="noticeForm">
+
+<label>Title</label>
+<input type="text" id="title" placeholder="Enter title">
+
+<label>Description</label>
+<textarea id="description" placeholder="Enter description"></textarea>
+
+<label>Category</label>
+<input type="text" id="category" placeholder="Exam / Event / Holiday">
+
+<label>Expiry Date</label>
+<input type="date" id="expiry">
+
+<button type="submit">Add Notice</button>
+
+</form>
+
+</section>
+
+
+<footer>
+<p>© 2026 Digital Notice Board System</p>
+<div class="social">
+<a href="#">Instagram</a>
+<a href="#">Facebook</a>
+</div>
+</footer>
+<script>
+
+if(localStorage.getItem("role") !== "faculty"){
+    alert("Access Denied");
+    window.location.href="index.html";
+}
+
+window.onload = function(){
+
+const authLink = document.querySelector("nav a:last-child");
+
+if(localStorage.getItem("loggedIn") === "true"){
+    authLink.innerText = "Logout";
+
+    authLink.onclick = () => {
+        localStorage.clear();
+        alert("Logged out successfully");
+        window.location.href = "index.html";
+    };
+} else {
+    authLink.innerText = "Login";
+    authLink.href = "login.html";
+}
+
+};
+
+
+document.getElementById("noticeForm").addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+const email = localStorage.getItem("email");
+
+await fetch("http://localhost:5000/add-notice",{
+
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify({
+title: document.getElementById("title").value,
+description: document.getElementById("description").value,
+category: document.getElementById("category").value,
+expiry_date: document.getElementById("expiry").value,
+email: email  
+})
+
+});
+
+alert("Notice Added Successfully");
+
+document.getElementById("noticeForm").reset();
+
+});
+
+</script>
+
+
+</body>
+</html>
